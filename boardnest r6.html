@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BoardNest – Game Night, Elevated</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --cream:#F8F4EE;--warm-white:#FDFAF6;--forest:#2D4A3E;--sage:#7BA68A;
+      --amber:#E8A03B;--amber-light:#F5C878;--charcoal:#2C2C2C;--mid:#6B6B6B;
+      --border:#E0D9CF;--card-bg:#FFFFFF;--overlay:rgba(44,44,44,0.62);
+      --red:#C4633A;--red-bg:#FDE8E0;--blue:#3A6BC4;--blue-bg:#E0EBFD;
+      --radius-lg:18px;--radius-md:12px;--radius-sm:8px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--charcoal);min-height:100vh;overflow-x:hidden}
+    .page{display:none}.page.active{display:block}
+    img{max-width:100%}
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--cream)}::-webkit-scrollbar-thumb{background:var(--sage);border-radius:3px}
+
+    /* ── NAV ── */
+    nav{position:sticky;top:0;z-index:200;background:rgba(253,250,246,0.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px}
+    .nav-logo{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;color:var(--forest);letter-spacing:-.5px;cursor:pointer;display:flex;align-items:center;gap:.4rem}
+    .nav-logo-mark{width:30px;height:30px;background:var(--forest);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+    .nav-logo span{color:var(--amber)}
+    .nav-links{display:flex;gap:1.6rem;align-items:center}
+    .nav-links a{text-decoration:none;color:var(--mid);font-size:.88rem;font-weight:500;cursor:pointer;transition:color .2s;white-space:nowrap}
+    .nav-links a:hover,.nav-links a.active{color:var(--forest);font-weight:600}
+    .nav-actions{display:flex;gap:.65rem;align-items:center}
+    .btn{cursor:pointer;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:.35rem}
+    .btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--charcoal);padding:.42rem 1.1rem;font-size:.85rem}
+    .btn-ghost:hover{border-color:var(--forest);color:var(--forest)}
+    .btn-primary{background:var(--forest);color:#fff;padding:.48rem 1.2rem;font-size:.85rem}
+    .btn-primary:hover{background:#1e3329;transform:translateY(-1px);box-shadow:0 4px 14px rgba(45,74,62,.3)}
+    .btn-amber{background:var(--amber);color:#fff;padding:.62rem 1.7rem;font-size:.93rem}
+    .btn-amber:hover{background:#d4902b;transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,160,59,.35)}
+    .btn-danger{background:var(--red-bg);color:var(--red);padding:.32rem .85rem;font-size:.78rem;border-radius:50px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s}
+    .btn-danger:hover{background:#f8cfc0}
+    .btn-sm{padding:.35rem .9rem;font-size:.8rem}
+
+    /* ── HERO ── */
+    .hero{background:var(--forest);padding:5.5rem 2rem 4.5rem;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 60% 40%,rgba(232,160,59,.2) 0%,transparent 70%),radial-gradient(ellipse 50% 50% at 20% 80%,rgba(123,166,138,.18) 0%,transparent 60%);pointer-events:none}
+    .hero-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(232,160,59,.18);border:1px solid rgba(232,160,59,.4);color:var(--amber-light);border-radius:50px;padding:.3rem .95rem;font-size:.78rem;font-weight:600;margin-bottom:1.5rem;letter-spacing:.6px;text-transform:uppercase}
+    .hero h1{font-family:'Fraunces',serif;font-size:clamp(2.5rem,6vw,4.4rem);font-weight:900;color:#fff;line-height:1.08;margin-bottom:1.2rem;max-width:700px}
+    .hero h1 em{color:var(--amber-light);font-style:normal}
+    .hero p{color:rgba(255,255,255,.72);font-size:1.05rem;max-width:500px;line-height:1.7;margin-bottom:2.4rem}
+    .hero-cta{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+    .hero-stats{display:flex;gap:3rem;margin-top:4rem;border-top:1px solid rgba(255,255,255,.12);padding-top:2.2rem;flex-wrap:wrap;justify-content:center}
+    .stat{text-align:center}
+    .stat-num{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:900;color:var(--amber-light)}
+    .stat-label{font-size:.75rem;color:rgba(255,255,255,.52);margin-top:3px;text-transform:uppercase;letter-spacing:.6px}
+
+    /* ── SECTION HELPERS ── */
+    section{padding:4.5rem 2rem}
+    .section-label{display:inline-block;font-size:.73rem;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--sage);margin-bottom:.55rem}
+    .section-title{font-family:'Fraunces',serif;font-size:clamp(1.7rem,3.5vw,2.5rem);font-weight:900;color:var(--charcoal);line-height:1.18;margin-bottom:.8rem}
+    .section-sub{color:var(--mid);font-size:.97rem;max-width:500px;line-height:1.65}
+    .section-header{margin-bottom:2.2rem}
+
+    /* ── GAMES GRID ── */
+    .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.4rem;margin-top:2rem}
+    .game-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:transform .25s,box-shadow .25s;cursor:pointer;position:relative}
+    .game-card:hover{transform:translateY(-5px);box-shadow:0 18px 44px rgba(44,44,44,.11)}
+    .game-card-img{height:150px;display:flex;align-items:center;justify-content:center;font-size:3.2rem;position:relative}
+    .capacity-badge{position:absolute;top:.6rem;right:.6rem;font-size:.68rem;font-weight:700;padding:.2rem .55rem;border-radius:50px;border:1px solid}
+    .capacity-ok{background:#EBF4EE;color:var(--forest);border-color:#c3dfc9}
+    .capacity-warn{background:#FEF3E2;color:#9A6500;border-color:#f5d98b}
+    .capacity-full{background:var(--red-bg);color:var(--red);border-color:#f3c0b0}
+    .game-card-body{padding:1.1rem 1.25rem 1.35rem}
+    .game-title{font-family:'Fraunces',serif;font-size:1.05rem;font-weight:700;margin-bottom:.28rem}
+    .game-meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem}
+    .tag{font-size:.7rem;font-weight:600;padding:.18rem .58rem;border-radius:50px;letter-spacing:.2px}
+    .tag-players{background:#EBF4EE;color:var(--forest)}
+    .tag-duration{background:#FEF3E2;color:#9A6500}
+    .tag-difficulty{background:#FDE8E0;color:#A03010}
+    .game-desc{font-size:.83rem;color:var(--mid);line-height:1.55;margin-bottom:.95rem}
+    .game-card-footer{display:flex;align-items:center;justify-content:space-between}
+    .game-price{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;color:var(--forest)}
+    .btn-book{background:var(--forest);color:#fff;padding:.42rem 1rem;font-size:.8rem;border-radius:50px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;font-weight:600;transition:all .2s}
+    .btn-book:hover{background:#1e3329}
+    .btn-book.booked{background:var(--amber)}
+    .btn-book:disabled{background:#ccc;cursor:not-allowed;opacity:.7}
+
+    /* ── HOW IT WORKS ── */
+    .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.8rem}
+    .step{text-align:center}
+    .step-icon{width:62px;height:62px;border-radius:16px;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.55rem;margin:0 auto 1rem}
+    .step h3{font-family:'Fraunces',serif;font-size:1rem;font-weight:700;margin-bottom:.38rem}
+    .step p{font-size:.85rem;color:var(--mid);line-height:1.55}
+    .step-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#fff;font-size:.68rem;font-weight:700;margin-bottom:.45rem}
+
+    /* ── CONTACT ── */
+    .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+    .contact-info-block{background:var(--forest);border-radius:var(--radius-lg);padding:2.2rem;color:#fff}
+    .contact-info-block h3{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:900;margin-bottom:1.2rem}
+    .contact-detail{display:flex;gap:.85rem;align-items:flex-start;margin-bottom:1.2rem}
+    .contact-icon{width:38px;height:38px;background:rgba(255,255,255,.12);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+    .contact-detail-text strong{display:block;font-size:.85rem;margin-bottom:.2rem}
+    .contact-detail-text span{font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.5}
+    .contact-form{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.2rem}
+    .contact-form h3{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:700;margin-bottom:1.4rem}
+    .form-field{margin-bottom:1rem}
+    .form-field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.32rem;color:var(--charcoal)}
+    .form-field input,.form-field textarea,.form-field select{width:100%;padding:.62rem .88rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.88rem;background:var(--warm-white);color:var(--charcoal);outline:none;transition:border-color .2s;resize:vertical}
+    .form-field input:focus,.form-field textarea:focus,.form-field select:focus{border-color:var(--forest)}
+    .form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+
+    /* ── MAP SECTION ── */
+    .map-container{border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);height:340px;background:#e8e0d5;position:relative;display:flex;align-items:center;justify-content:center}
+    .map-placeholder{text-align:center;padding:2rem}
+    .map-placeholder .map-icon{font-size:3rem;margin-bottom:.8rem}
+    .map-placeholder p{font-size:.9rem;color:var(--mid);margin-bottom:1rem}
+    .map-embed{width:100%;height:100%;border:none}
+    .directions-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;margin-top:1.2rem}
+    .directions-card h4{font-family:'Fraunces',serif;font-weight:700;margin-bottom:.9rem;font-size:1rem}
+    .direction-item{display:flex;gap:.7rem;align-items:flex-start;margin-bottom:.75rem;font-size:.85rem;color:var(--mid)}
+    .direction-dot{width:8px;height:8px;background:var(--amber);border-radius:50%;margin-top:.35rem;flex-shrink:0}
+
+    /* ── HELP SIDEBAR ── */
+    .games-layout{display:grid;grid-template-columns:1fr 280px;gap:2rem;align-items:start}
+    .help-sidebar{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;position:sticky;top:80px}
+    .help-sidebar h3{font-family:'Fraunces',serif;font-weight:700;font-size:1.05rem;margin-bottom:1.1rem}
+    .help-item{display:flex;gap:.8rem;align-items:flex-start;padding:.8rem 0;border-bottom:1px solid var(--border)}
+    .help-item:last-child{border-bottom:none;padding-bottom:0}
+    .help-item-icon{font-size:1.4rem;flex-shrink:0}
+    .help-item-text strong{display:block;font-size:.82rem;font-weight:600;margin-bottom:.18rem}
+    .help-item-text span{font-size:.78rem;color:var(--mid);line-height:1.5}
+    .help-cta{margin-top:1.2rem;padding:1rem;background:var(--forest);border-radius:var(--radius-md);color:#fff;text-align:center}
+    .help-cta p{font-size:.82rem;margin-bottom:.7rem;opacity:.85}
+    .help-cta button{width:100%;background:var(--amber);color:#fff;border:none;border-radius:50px;padding:.5rem;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;cursor:pointer}
+
+    /* ── CAPACITY BAR ── */
+    .capacity-bar-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.4rem;margin-bottom:1.5rem}
+    .capacity-bar-wrap h4{font-family:'Fraunces',serif;font-weight:700;font-size:.95rem;margin-bottom:.9rem}
+    .cap-bar-outer{background:#F0EBE3;border-radius:50px;height:10px;overflow:hidden;margin-bottom:.4rem}
+    .cap-bar-inner{height:100%;border-radius:50px;transition:width .5s ease}
+    .cap-bar-ok{background:var(--sage)}
+    .cap-bar-warn{background:var(--amber)}
+    .cap-bar-full{background:var(--red)}
+    .cap-bar-label{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mid)}
+
+    /* ── PROVINCE SELECTOR ── */
+    .province-bar{background:var(--warm-white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.4rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    .province-bar label{font-size:.82rem;font-weight:600;color:var(--charcoal);white-space:nowrap}
+    .province-bar select{flex:1;min-width:180px;padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.85rem;background:var(--cream);color:var(--charcoal);outline:none}
+    .province-bar select:focus{border-color:var(--forest)}
+    .province-note{font-size:.78rem;color:var(--mid)}
+
+    /* ── MY BOOKINGS PAGE ── */
+    .bookings-empty{text-align:center;padding:4rem 1rem}
+    .bookings-empty .big-emoji{font-size:3.5rem;margin-bottom:1rem}
+    .bookings-empty p{color:var(--mid);margin-bottom:1.5rem}
+    .bookings-list{display:flex;flex-direction:column;gap:1rem;max-width:780px}
+    .booking-row{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:1.2rem 1.4rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+    .booking-emoji{font-size:2rem}
+    .booking-info{flex:1;min-width:160px}
+    .booking-game-name{font-family:'Fraunces',serif;font-weight:700;font-size:1rem;margin-bottom:.22rem}
+    .booking-details{font-size:.8rem;color:var(--mid);line-height:1.55}
+    .booking-badge{display:inline-block;background:#EBF4EE;color:var(--forest);border-radius:50px;padding:.22rem .72rem;font-size:.72rem;font-weight:700}
+    .booking-badge.past{background:#f0f0f0;color:#999}
+    .booking-group-badge{background:#E0EBFD;color:var(--blue);border-radius:50px;padding:.22rem .72rem;font-size:.72rem;font-weight:700;margin-left:.4rem}
+
+    /* ── INBOX ── */
+    .inbox-list{display:flex;flex-direction:column;gap:.65rem;max-height:460px;overflow-y:auto}
+    .inbox-msg{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem 1.2rem;cursor:pointer;transition:box-shadow .2s}
+    .inbox-msg:hover{box-shadow:0 4px 16px rgba(0,0,0,.07)}
+    .inbox-msg.unread{border-left:3px solid var(--amber)}
+    .inbox-msg-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem}
+    .inbox-msg-from{font-weight:600;font-size:.85rem}
+    .inbox-msg-time{font-size:.75rem;color:var(--mid)}
+    .inbox-msg-subject{font-size:.82rem;color:var(--charcoal);margin-bottom:.2rem}
+    .inbox-msg-preview{font-size:.78rem;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:350px}
+    .inbox-detail{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.8rem;display:none}
+    .inbox-detail.active{display:block}
+    .inbox-detail-header{border-bottom:1px solid var(--border);padding-bottom:1rem;margin-bottom:1.2rem}
+    .inbox-reply-area{margin-top:1.2rem;border-top:1px solid var(--border);padding-top:1rem}
+    .inbox-reply-area textarea{width:100%;padding:.7rem .9rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.88rem;resize:vertical;min-height:80px;outline:none}
+    .inbox-reply-area textarea:focus{border-color:var(--forest)}
+
+    /* ── ADMIN DASHBOARD ── */
+    .admin-dash-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:2.5rem}
+    .admin-dash-title{font-family:'Fraunces',serif;font-size:1.9rem;font-weight:900}
+    .admin-stats-row{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem}
+    .admin-stat-card{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.5rem;flex:1;min-width:120px}
+    .admin-stat-card .num{font-family:'Fraunces',serif;font-size:2rem;font-weight:900;color:var(--forest)}
+    .admin-stat-card .lbl{font-size:.75rem;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+    .admin-tabs{display:flex;gap:0;background:var(--border);border-radius:50px;padding:3px;width:fit-content;margin-bottom:2rem;flex-wrap:wrap}
+    .admin-tab-btn{border:none;background:transparent;padding:.48rem 1.2rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;color:var(--mid);transition:all .2s;white-space:nowrap}
+    .admin-tab-btn.active{background:var(--card-bg);color:var(--charcoal);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .admin-section{display:none}.admin-section.active{display:block}
+    .admin-form{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;max-width:580px}
+    .admin-form h3{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700;margin-bottom:1.2rem}
+    .admin-table-wrap{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:auto;margin-bottom:1.5rem}
+    .admin-table{width:100%;border-collapse:collapse;font-size:.85rem}
+    .admin-table th{background:var(--cream);padding:.8rem 1rem;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;color:var(--mid);font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap}
+    .admin-table td{padding:.85rem 1rem;border-bottom:1px solid var(--border);color:var(--charcoal);vertical-align:middle}
+    .admin-table tr:last-child td{border-bottom:none}
+    .admin-table tr:hover td{background:var(--cream)}
+    .admin-table-empty{padding:2.5rem;text-align:center;color:var(--mid)}
+    .admin-games-list{display:flex;flex-direction:column;gap:.7rem}
+    .admin-game-row{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:.9rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+    .admin-game-emoji{font-size:1.7rem}
+    .admin-game-info{flex:1}
+    .admin-game-name{font-weight:700;font-size:.92rem}
+    .admin-game-meta-txt{font-size:.78rem;color:var(--mid);margin-top:2px}
+
+    /* Admin booking filter */
+    .booking-filter-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1.2rem;align-items:center}
+    .booking-filter-row select,.booking-filter-row input{padding:.48rem .8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.83rem;background:var(--warm-white);color:var(--charcoal);outline:none;transition:border-color .2s}
+    .booking-filter-row select:focus,.booking-filter-row input:focus{border-color:var(--forest)}
+
+    /* ── FOOTER ── */
+    footer{background:var(--charcoal);color:rgba(255,255,255,.6);padding:3rem 2rem 2rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2rem}
+    .footer-brand{color:#fff}
+    .footer-brand .logo{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:900;margin-bottom:.5rem}
+    .footer-brand .logo span{color:var(--amber)}
+    .footer-brand p{font-size:.83rem;line-height:1.6;color:rgba(255,255,255,.55);margin-top:.5rem}
+    .footer-col h4{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.4);margin-bottom:.9rem}
+    .footer-col a{display:block;font-size:.83rem;color:rgba(255,255,255,.55);text-decoration:none;margin-bottom:.45rem;cursor:pointer;transition:color .2s}
+    .footer-col a:hover{color:#fff}
+    .footer-bottom{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:1.2rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+    .footer-bottom span{font-size:.78rem;color:rgba(255,255,255,.35)}
+
+    /* ── MODALS ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:var(--overlay);z-index:300;align-items:center;justify-content:center;padding:1rem;overflow-y:auto}
+    .modal-overlay.active{display:flex;animation:fadeIn .2s ease}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal{background:var(--warm-white);border-radius:24px;padding:2.4rem;width:100%;max-width:460px;position:relative;animation:slideUp .25s ease;margin:auto}
+    .modal-lg{max-width:600px}
+    @keyframes slideUp{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+    .modal-close{position:absolute;top:1.1rem;right:1.1rem;background:var(--border);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;color:var(--mid);transition:background .2s}
+    .modal-close:hover{background:#d0c9bf}
+    .modal h2{font-family:'Fraunces',serif;font-size:1.45rem;font-weight:900;margin-bottom:.3rem}
+    .modal-sub{color:var(--mid);font-size:.86rem;margin-bottom:1.7rem}
+    .tab-row{display:flex;gap:0;margin-bottom:1.7rem;background:var(--border);border-radius:50px;padding:3px}
+    .tab-btn{flex:1;border:none;background:transparent;padding:.48rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.83rem;cursor:pointer;color:var(--mid);transition:all .2s}
+    .tab-btn.active{background:var(--card-bg);color:var(--charcoal);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    .f-label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.32rem;color:var(--charcoal)}
+    .f-input{width:100%;padding:.62rem .88rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.88rem;background:var(--card-bg);color:var(--charcoal);margin-bottom:.9rem;outline:none;transition:border-color .2s}
+    .f-input:focus{border-color:var(--forest)}
+    .f-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+    .modal-btn{width:100%;padding:.72rem;background:var(--forest);color:#fff;border:none;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;margin-top:.25rem;transition:all .2s}
+    .modal-btn:hover{background:#1e3329}
+    .modal-switch{text-align:center;margin-top:.9rem;font-size:.81rem;color:var(--mid)}
+    .modal-switch a{color:var(--forest);font-weight:600;cursor:pointer}
+    .book-game-header{display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem}
+    .book-game-icon{font-size:2.4rem}
+    .book-game-info h3{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:700}
+    .book-game-info p{font-size:.8rem;color:var(--mid)}
+
+    /* Group booking */
+    .group-members-list{display:flex;flex-direction:column;gap:.5rem;max-height:140px;overflow-y:auto;margin-bottom:.8rem}
+    .group-member-row{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border-radius:var(--radius-sm);padding:.4rem .8rem;font-size:.82rem}
+    .group-add-row{display:flex;gap:.5rem}
+    .group-add-row input{flex:1;padding:.5rem .75rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:.83rem;outline:none}
+    .group-add-row input:focus{border-color:var(--forest)}
+    .group-add-row button{background:var(--forest);color:#fff;border:none;border-radius:var(--radius-sm);padding:.5rem .9rem;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer}
+
+    /* Alerts */
+    .alert{padding:.85rem 1rem;border-radius:var(--radius-sm);font-size:.83rem;margin-bottom:.9rem;display:flex;gap:.6rem;align-items:flex-start}
+    .alert-warn{background:#FEF3E2;color:#8a5800;border:1px solid #f5d98b}
+    .alert-error{background:var(--red-bg);color:var(--red);border:1px solid #f3c0b0}
+    .alert-ok{background:#EBF4EE;color:#1a5c2e;border:1px solid #c3dfc9}
+
+    /* User pill */
+    .user-avatar{width:34px;height:34px;border-radius:50%;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.83rem;font-weight:700;cursor:pointer;flex-shrink:0}
+    .admin-avatar{width:34px;height:34px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.83rem;font-weight:700;cursor:pointer;flex-shrink:0}
+
+    /* Confirmation email preview */
+    .email-preview{background:#f9f9f9;border:1px solid var(--border);border-radius:var(--radius-md);padding:1.2rem;font-size:.82rem;color:var(--charcoal);line-height:1.65;margin-top:.8rem}
+    .email-preview strong{color:var(--forest)}
+
+    /* Toast */
+    .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(90px);background:var(--charcoal);color:#fff;padding:.72rem 1.4rem;border-radius:50px;font-size:.86rem;font-weight:600;transition:transform .32s cubic-bezier(.34,1.56,.64,1);z-index:999;box-shadow:0 6px 28px rgba(0,0,0,.22);white-space:nowrap;max-width:90vw;text-align:center}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .toast.toast-ok{background:var(--forest)}
+    .toast.toast-warn{background:var(--amber)}
+    .toast.toast-err{background:var(--red)}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px){
+      .contact-grid{grid-template-columns:1fr}
+      .games-layout{grid-template-columns:1fr}
+      .help-sidebar{position:static}
+      footer{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:640px){
+      nav{padding:0 1rem}
+      .nav-links{display:none}
+      section{padding:3rem 1.2rem}
+      .hero{padding:3.5rem 1.2rem 3rem}
+      .hero-stats{gap:1.8rem}
+      .f-row{grid-template-columns:1fr}
+      .form-row-2{grid-template-columns:1fr}
+      footer{grid-template-columns:1fr}
+      .footer-bottom{flex-direction:column;text-align:center}
+      .admin-tabs{gap:.3rem}
+      .admin-tab-btn{padding:.4rem .8rem;font-size:.78rem}
+      .booking-filter-row{flex-direction:column;align-items:stretch}
+    }
+    @media(max-width:400px){
+      .hero h1{font-size:2rem}
+      .games-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     NAV
+══════════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-mark">🎲</div>
+    Board<span>Nest</span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a onclick="showPage('home')" id="navHome" class="active">Home</a>
+    <a onclick="showPage('home');scrollToId('games')">Games</a>
+    <a onclick="showPage('home');scrollToId('how')">How It Works</a>
+    <a onclick="showPage('home');scrollToId('contact')">Contact</a>
+    <a onclick="showPage('bookings')" id="navBookings" style="display:none">My Bookings</a>
+    <a onclick="goAdmin()" id="navAdmin">Admin ⚙️</a>
+  </div>
+  <div class="nav-actions" id="navActions">
+    <button class="btn btn-ghost" onclick="openAuth('login')">Log In</button>
+    <button class="btn btn-primary" onclick="openAuth('signup')">Sign Up</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════════════ -->
+<div id="pageHome" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">🎲 Thunder Bay's Premier Game Night Venue</div>
+    <h1>Where every night is<br><em>game night</em></h1>
+    <p>Book your favourite board and tabletop games for unforgettable evenings with friends, family, or colleagues.</p>
+    <div class="hero-cta">
+      <button class="btn btn-amber" onclick="scrollToId('games')">Browse Games</button>
+      <button class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="openAuth('signup')">Create Account</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num" id="statGames">0</div><div class="stat-label">Games Available</div></div>
+      <div class="stat"><div class="stat-num" id="statCapacity">50</div><div class="stat-label">Daily Capacity</div></div>
+      <div class="stat"><div class="stat-num">⭐ 4.9</div><div class="stat-label">Avg Rating</div></div>
+      <div class="stat"><div class="stat-num" id="statBookingsToday">0</div><div class="stat-label">Booked Today</div></div>
+    </div>
+  </section>
+
+  <!-- PROVINCE SELECTOR + GAMES -->
+  <section id="games" style="background:var(--warm-white)">
+    <div class="section-header">
+      <span class="section-label">Our Collection</span>
+      <h2 class="section-title">Pick your game night</h2>
+      <p class="section-sub">Select your province, then tap a game to book your session.</p>
+    </div>
+
+    <!-- Province bar -->
+    <div class="province-bar">
+      <label>📍 Your Province:</label>
+      <select id="provinceSelect" onchange="updateProvince()">
+        <option value="ON" selected>Ontario (ON)</option>
+        <option value="BC">British Columbia (BC)</option>
+        <option value="AB">Alberta (AB)</option>
+        <option value="QC">Quebec (QC)</option>
+        <option value="MB">Manitoba (MB)</option>
+        <option value="SK">Saskatchewan (SK)</option>
+        <option value="NS">Nova Scotia (NS)</option>
+        <option value="NB">New Brunswick (NB)</option>
+        <option value="NL">Newfoundland & Labrador (NL)</option>
+        <option value="PE">Prince Edward Island (PE)</option>
+        <option value="NT">Northwest Territories (NT)</option>
+        <option value="NU">Nunavut (NU)</option>
+        <option value="YT">Yukon (YT)</option>
+      </select>
+      <span class="province-note" id="provinceNote">BoardNest Thunder Bay · Ontario</span>
+    </div>
+
+    <!-- Daily Capacity bar -->
+    <div class="capacity-bar-wrap" id="dailyCapWrap">
+      <h4>📊 Today's Availability <span id="capDateLabel" style="font-weight:400;font-size:.85rem;color:var(--mid)"></span></h4>
+      <div class="cap-bar-outer"><div class="cap-bar-inner cap-bar-ok" id="capBarInner" style="width:0%"></div></div>
+      <div class="cap-bar-label"><span id="capBarLeft">Loading...</span><span id="capBarRight"></span></div>
+    </div>
+
+    <div class="games-layout">
+      <div>
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+      <!-- HELP SIDEBAR -->
+      <div class="help-sidebar">
+        <h3>🙋 Get Help</h3>
+        <div class="help-item">
+          <div class="help-item-icon">📞</div>
+          <div class="help-item-text">
+            <strong>Call Us</strong>
+            <span>(807) 555-0192<br>Mon–Sun 4pm–11pm</span>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-item-icon">💬</div>
+          <div class="help-item-text">
+            <strong>Live Chat</strong>
+            <span>Average response in under 5 minutes during open hours</span>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-item-icon">📍</div>
+          <div class="help-item-text">
+            <strong>Find Us</strong>
+            <span>125 Camelot St,<br>Thunder Bay, ON P7A 4B2</span>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-item-icon">❓</div>
+          <div class="help-item-text">
+            <strong>Rules &amp; FAQs</strong>
+            <span>Not sure how a game works? We teach you on arrival</span>
+          </div>
+        </div>
+        <div class="help-item">
+          <div class="help-item-icon">👥</div>
+          <div class="help-item-text">
+            <strong>Group Bookings</strong>
+            <span>Book for up to 18 people per session. Log in and use Group Booking</span>
+          </div>
+        </div>
+        <div class="help-cta">
+          <p>Have a question before booking?</p>
+          <button onclick="scrollToId('contact')">Send Us a Message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" style="background:var(--cream)">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <span class="section-label">The Process</span>
+      <h2 class="section-title">How it works</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-icon">👤</div><h3>Create an account</h3><p>Sign up in seconds. Free to join, no credit card needed.</p></div>
+      <div class="step"><div class="step-num">2</div><div class="step-icon">📍</div><h3>Select your province</h3><p>Choose your Canadian province and find your nearest BoardNest location.</p></div>
+      <div class="step"><div class="step-num">3</div><div class="step-icon">🎲</div><h3>Browse &amp; pick a game</h3><p>Explore our tabletop collection and find your perfect match.</p></div>
+      <div class="step"><div class="step-num">4</div><div class="step-icon">📅</div><h3>Book your session</h3><p>Choose date, time, solo or group. Confirm and get an email receipt.</p></div>
+      <div class="step"><div class="step-num">5</div><div class="step-icon">🥂</div><h3>Show up &amp; enjoy</h3><p>Arrive, settle in, and let the good times roll.</p></div>
+    </div>
+  </section>
+
+  <!-- MY BOOKINGS (quick view) -->
+  <section id="myBookingsPreview" style="background:var(--warm-white);display:none">
+    <div class="section-header">
+      <span class="section-label">Your Sessions</span>
+      <h2 class="section-title">Upcoming Bookings</h2>
+    </div>
+    <div id="homeBookingsPreview"></div>
+    <div style="margin-top:1.5rem"><button class="btn btn-ghost" onclick="showPage('bookings')">View All Bookings →</button></div>
+  </section>
+
+  <!-- CONTACT + MAP -->
+  <section id="contact" style="background:var(--cream)">
+    <div class="section-header" style="margin-bottom:2.5rem">
+      <span class="section-label">Get In Touch</span>
+      <h2 class="section-title">Contact Us</h2>
+      <p class="section-sub">Questions, private events, or just want to say hi — we'd love to hear from you.</p>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <div class="contact-info-block">
+          <h3>BoardNest Thunder Bay</h3>
+          <div class="contact-detail">
+            <div class="contact-icon">📍</div>
+            <div class="contact-detail-text">
+              <strong>Address</strong>
+              <span>125 Camelot Street<br>Thunder Bay, ON P7A 4B2<br>Canada</span>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <div class="contact-icon">🕐</div>
+            <div class="contact-detail-text">
+              <strong>Hours</strong>
+              <span>Monday – Thursday: 4pm – 11pm<br>Friday – Saturday: 2pm – 1am<br>Sunday: 2pm – 10pm</span>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <div class="contact-icon">📞</div>
+            <div class="contact-detail-text">
+              <strong>Phone</strong>
+              <span>(807) 555-0192</span>
+            </div>
+          </div>
+          <div class="contact-detail">
+            <div class="contact-icon">✉️</div>
+            <div class="contact-detail-text">
+              <strong>Email</strong>
+              <span><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="adc5c8c1c1c2edcfc2ccdfc9c3c8ded983cecc">[email&#160;protected]</a></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAP -->
+        <div style="margin-top:1.2rem">
+          <div class="map-container">
+            <iframe class="map-embed"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d42736.11338836963!2d-89.26890099999999!3d48.3809!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4d591b37b8e42b1b%3A0x8f6c28b8b5b8b5b8!2sThunder%20Bay%2C%20ON!5e0!3m2!1sen!2sca!4v1700000000000"
+              allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+          <div class="directions-card">
+            <h4>🗺️ Getting Here</h4>
+            <div class="direction-item"><div class="direction-dot"></div><span><strong>By Car:</strong> Take Hwy 61/Memorial Ave northbound, turn right on Camelot St. Free parking available.</span></div>
+            <div class="direction-item"><div class="direction-dot"></div><span><strong>By Bus:</strong> Thunder Bay Transit Routes 2 &amp; 14 stop at Camelot &amp; Algoma, 2 min walk.</span></div>
+            <div class="direction-item"><div class="direction-dot"></div><span><strong>On Foot:</strong> 8-min walk from the Victoriaville Mall.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT FORM -->
+      <div class="contact-form">
+        <h3>Send us a message</h3>
+        <div class="form-row-2">
+          <div class="form-field"><label>First Name</label><input type="text" id="cfFirst" placeholder="Jane"/></div>
+          <div class="form-field"><label>Last Name</label><input type="text" id="cfLast" placeholder="Doe"/></div>
+        </div>
+        <div class="form-field"><label>Email</label><input type="email" id="cfEmail" placeholder="you@email.com"/></div>
+        <div class="form-field"><label>Subject</label>
+          <select id="cfSubject">
+            <option>General Inquiry</option>
+            <option>Group / Private Event</option>
+            <option>Booking Issue</option>
+            <option>Game Suggestion</option>
+            <option>Feedback</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-field"><label>Message</label><textarea id="cfMessage" rows="5" placeholder="How can we help?"></textarea></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.72rem" onclick="submitContact()">Send Message ✉️</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">
+      <div class="logo">Board<span>Nest</span></div>
+      <p>Thunder Bay's coziest indoor game night venue. Book your table, bring your crew, and make memories.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <a onclick="scrollToId('games')">Browse Games</a>
+      <a onclick="scrollToId('how')">How It Works</a>
+      <a onclick="showPage('bookings')">My Bookings</a>
+      <a onclick="scrollToId('contact')">Contact Us</a>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a>125 Camelot St, Thunder Bay ON</a>
+      <a>(807) 555-0192</a>
+      <a><span class="__cf_email__" data-cfemail="f79f929b9b98b7959896859399928483d99496">[email&#160;protected]</span></a>
+      <a>Mon–Sun | 4pm–11pm (Fri/Sat till 1am)</a>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 BoardNest Inc. · boardnest.ca · All rights reserved.</span>
+      <span>Proudly Canadian 🍁 Thunder Bay, Ontario</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MY BOOKINGS PAGE
+══════════════════════════════════════════════ -->
+<div id="pageBookings" class="page">
+  <section style="background:var(--warm-white);min-height:80vh;padding:3rem 2rem">
+    <span class="section-label">Your Sessions</span>
+    <h2 class="section-title">My Bookings</h2>
+    <p class="section-sub" style="margin-bottom:2rem">All your upcoming and past game night reservations.</p>
+    <div id="bookingsList"></div>
+  </section>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     ADMIN DASHBOARD PAGE
+══════════════════════════════════════════════ -->
+<div id="pageAdmin" class="page" style="background:var(--cream);min-height:100vh;padding:3rem 2rem">
+  <div class="admin-dash-header">
+    <div>
+      <span class="section-label">Admin Panel</span>
+      <div class="admin-dash-title">🛠 BoardNest Dashboard</div>
+    </div>
+    <div style="display:flex;gap:.65rem;align-items:center">
+      <span style="font-size:.82rem;color:var(--mid)" id="adminWelcome"></span>
+      <button class="btn btn-ghost" onclick="adminLogout()" style="font-size:.82rem">Log Out</button>
+    </div>
+  </div>
+
+  <div class="admin-stats-row">
+    <div class="admin-stat-card"><div class="num" id="adminStatGames">0</div><div class="lbl">Games</div></div>
+    <div class="admin-stat-card"><div class="num" id="adminStatBookings">0</div><div class="lbl">Total Bookings</div></div>
+    <div class="admin-stat-card"><div class="num" id="adminStatUsers">0</div><div class="lbl">Users</div></div>
+    <div class="admin-stat-card"><div class="num" id="adminStatMessages">0</div><div class="lbl">Messages</div></div>
+    <div class="admin-stat-card"><div class="num" id="adminStatToday">0</div><div class="lbl">Booked Today</div></div>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="admin-tab-btn active" onclick="switchAdminTab('AllBookings',this)">All Bookings</button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('ManageGames',this)">Manage Games</button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('AddGame',this)">Add Game</button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('Inbox',this)">Inbox <span id="inboxBadge"></span></button>
+    <button class="admin-tab-btn" onclick="switchAdminTab('Users',this)">Users</button>
+  </div>
+
+  <!-- ALL BOOKINGS -->
+  <div id="adminTabAllBookings" class="admin-section active">
+    <div class="booking-filter-row">
+      <input type="date" id="adminFilterDate" onchange="renderAdminBookings()" placeholder="Filter by date"/>
+      <select id="adminFilterGame" onchange="renderAdminBookings()">
+        <option value="">All Games</option>
+      </select>
+      <select id="adminFilterStatus" onchange="renderAdminBookings()">
+        <option value="">All Status</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="past">Past</option>
+        <option value="group">Group Bookings</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="clearAdminFilters()">Clear Filters</button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Game</th><th>User</th><th>Province</th><th>Date</th><th>Time</th><th>Players</th><th>Type</th><th>Notes</th><th>Action</th></tr></thead>
+        <tbody id="adminBookingsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MANAGE GAMES -->
+  <div id="adminTabManageGames" class="admin-section">
+    <div class="admin-games-list" id="adminGamesList"></div>
+  </div>
+
+  <!-- ADD GAME -->
+  <div id="adminTabAddGame" class="admin-section">
+    <div class="admin-form">
+      <h3>🎮 Add New Game</h3>
+      <label class="f-label">Game Title</label><input class="f-input" type="text" id="aTitle" placeholder="e.g. Catan"/>
+      <label class="f-label">Description</label><input class="f-input" type="text" id="aDesc" placeholder="Short description..."/>
+      <div class="f-row">
+        <div><label class="f-label">Players</label><input class="f-input" type="text" id="aPlayers" placeholder="e.g. 2-4"/></div>
+        <div><label class="f-label">Duration</label><input class="f-input" type="text" id="aDuration" placeholder="e.g. 60 min"/></div>
+      </div>
+      <div class="f-row">
+        <div><label class="f-label">Difficulty</label><select class="f-input" id="aDiff" style="margin-bottom:.9rem"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+        <div><label class="f-label">Price / session ($)</label><input class="f-input" type="number" id="aPrice" placeholder="e.g. 12"/></div>
+      </div>
+      <div class="f-row">
+        <div><label class="f-label">Max Capacity (0=use daily cap)</label><input class="f-input" type="number" id="aMaxCap" placeholder="e.g. 18"/></div>
+        <div><label class="f-label">Emoji Icon</label><input class="f-input" type="text" id="aEmoji" placeholder="e.g. 🏰"/></div>
+      </div>
+      <label class="f-label">Card Background Color (hex)</label><input class="f-input" type="text" id="aColor" placeholder="e.g. #E8F0E4"/>
+      <button class="modal-btn" onclick="addGameAdmin()">Add Game ✨</button>
+    </div>
+  </div>
+
+  <!-- INBOX -->
+  <div id="adminTabInbox" class="admin-section">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start">
+      <div>
+        <h3 style="font-family:'Fraunces',serif;font-weight:700;font-size:1.05rem;margin-bottom:1rem">📬 Messages</h3>
+        <div class="inbox-list" id="inboxList"></div>
+      </div>
+      <div id="inboxDetail" class="inbox-detail">
+        <div class="inbox-detail-header">
+          <div style="font-size:.8rem;color:var(--mid)" id="inboxDetailMeta"></div>
+          <div style="font-family:'Fraunces',serif;font-weight:700;font-size:1.1rem;margin:.3rem 0" id="inboxDetailSubject"></div>
+          <div style="font-size:.85rem" id="inboxDetailFrom"></div>
+        </div>
+        <div style="font-size:.88rem;line-height:1.7;color:var(--charcoal)" id="inboxDetailBody"></div>
+        <div class="inbox-reply-area">
+          <label class="f-label">Reply</label>
+          <textarea id="inboxReplyText" placeholder="Type your reply..."></textarea>
+          <button class="btn btn-primary btn-sm" style="margin-top:.6rem" onclick="sendReply()">Send Reply</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- USERS -->
+  <div id="adminTabUsers" class="admin-section">
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Province</th><th>Bookings</th><th>Joined</th></tr></thead>
+        <tbody id="adminUsersTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════ -->
+
+<!-- AUTH -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+    <h2 id="authTitle">Welcome back 👋</h2>
+    <p class="modal-sub" id="authSub">Log in to book games and manage sessions.</p>
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Log In</button>
+      <button class="tab-btn" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div id="loginForm">
+      <label class="f-label">Email</label><input class="f-input" type="email" id="loginEmail" placeholder="you@email.com"/>
+      <label class="f-label">Password</label><input class="f-input" type="password" id="loginPass" placeholder="••••••••"/>
+      <button class="modal-btn" onclick="doLogin()">Log In →</button>
+      <p class="modal-switch">No account? <a onclick="switchTab('signup')">Sign up free</a></p>
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="f-row">
+        <div><label class="f-label">First Name</label><input class="f-input" type="text" id="signupFirst" placeholder="Jane"/></div>
+        <div><label class="f-label">Last Name</label><input class="f-input" type="text" id="signupLast" placeholder="Doe"/></div>
+      </div>
+      <label class="f-label">Email</label><input class="f-input" type="email" id="signupEmail" placeholder="you@email.com"/>
+      <label class="f-label">Password</label><input class="f-input" type="password" id="signupPass" placeholder="Create password (min 6 chars)"/>
+      <label class="f-label">Province</label>
+      <select class="f-input" id="signupProvince" style="margin-bottom:.9rem">
+        <option value="ON" selected>Ontario (ON)</option>
+        <option value="BC">British Columbia (BC)</option>
+        <option value="AB">Alberta (AB)</option>
+        <option value="QC">Quebec (QC)</option>
+        <option value="MB">Manitoba (MB)</option>
+        <option value="SK">Saskatchewan (SK)</option>
+        <option value="NS">Nova Scotia (NS)</option>
+        <option value="NB">New Brunswick (NB)</option>
+        <option value="NL">Newfoundland &amp; Labrador (NL)</option>
+        <option value="PE">Prince Edward Island (PE)</option>
+        <option value="NT">Northwest Territories (NT)</option>
+        <option value="NU">Nunavut (NU)</option>
+        <option value="YT">Yukon (YT)</option>
+      </select>
+      <button class="modal-btn" onclick="doSignup()">Create Account →</button>
+      <div class="email-preview" id="signupEmailPreview" style="display:none">
+        <strong>📧 You'll receive a welcome email like this:</strong><br><br>
+        Subject: <strong>Welcome to BoardNest! 🎲</strong><br><br>
+        Hi <strong>[Your Name]</strong>,<br><br>
+        Your BoardNest account is ready! Start booking amazing game nights at 125 Camelot St, Thunder Bay.<br><br>
+        See you at the table,<br><strong>The BoardNest Team</strong>
+      </div>
+      <p class="modal-switch" style="margin-top:.5rem">Already have one? <a onclick="switchTab('login')">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="modal-overlay" id="adminAuthModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('adminAuthModal')">✕</button>
+    <h2>Admin Login 🔐</h2>
+    <p class="modal-sub">BoardNest admin credentials required.</p>
+    <label class="f-label">Username / Email</label><input class="f-input" type="text" id="adminUser" placeholder="admin@boardnest.ca"/>
+    <label class="f-label">Password</label><input class="f-input" type="password" id="adminPassInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+    <button class="modal-btn" style="background:var(--amber)" onclick="doAdminLogin()">Access Dashboard →</button>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookModal">
+  <div class="modal modal-lg">
+    <button class="modal-close" onclick="closeModal('bookModal')">✕</button>
+    <div class="book-game-header">
+      <div class="book-game-icon" id="bookEmoji"></div>
+      <div class="book-game-info">
+        <h3 id="bookGameTitle"></h3>
+        <p id="bookGameMeta"></p>
+      </div>
+    </div>
+    <div id="bookingAlert"></div>
+
+    <!-- Booking type toggle -->
+    <div class="tab-row" style="margin-bottom:1.2rem">
+      <button class="tab-btn active" id="bookTypeSolo" onclick="setBookType('solo')">Solo / Standard</button>
+      <button class="tab-btn" id="bookTypeGroup" onclick="setBookType('group')">Group Booking 👥</button>
+    </div>
+
+    <div class="f-row">
+      <div><label class="f-label">Select Date</label><input class="f-input" type="date" id="bookDate" onchange="checkDayCapacity()"/></div>
+      <div><label class="f-label">Select Time</label>
+        <select class="f-input" id="bookTime" style="margin-bottom:.9rem">
+          <option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option>
+          <option>8:00 PM</option><option>9:00 PM</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="soloSection">
+      <label class="f-label">Number of Players</label>
+      <input class="f-input" type="number" id="bookPlayers" min="1" max="18" value="2"/>
+    </div>
+
+    <div id="groupSection" style="display:none">
+      <label class="f-label">Group Members (add by email)</label>
+      <div class="group-members-list" id="groupMembersList"></div>
+      <div class="group-add-row">
+        <input type="email" id="groupMemberInput" placeholder="member@email.com"/>
+        <button onclick="addGroupMember()">Add +</button>
+      </div>
+      <div style="font-size:.78rem;color:var(--mid);margin-top:.4rem">Max 18 people per group session including yourself.</div>
+    </div>
+
+    <label class="f-label" style="margin-top:.6rem">Special Requests (optional)</label>
+    <input class="f-input" type="text" id="bookNotes" placeholder="Any notes for us?"/>
+
+    <div id="capacityWarning" style="margin-top:.5rem"></div>
+
+    <button class="modal-btn" onclick="confirmBooking()" style="background:var(--amber);margin-top:.8rem">Confirm Booking 🎲</button>
+  </div>
+</div>
+
+<!-- BOOKING CONFIRMATION MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+    <div style="text-align:center;padding:1rem 0 .5rem">
+      <div style="font-size:3rem;margin-bottom:.8rem">🎉</div>
+      <h2 style="margin-bottom:.5rem">Booking Confirmed!</h2>
+      <p style="color:var(--mid);font-size:.88rem;margin-bottom:1.5rem">A confirmation has been sent to your email.</p>
+    </div>
+    <div class="email-preview" id="confirmEmailPreview"></div>
+    <button class="modal-btn" style="margin-top:1.2rem" onclick="closeModal('confirmModal')">Done ✓</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ══════════════════════════════════════════
+// HELPERS (defined first to avoid hoisting issues)
+// ══════════════════════════════════════════
+function lsGet(key, def){ try{ const v=localStorage.getItem(key); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function lsSet(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+// ══════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════
+const ADMIN_EMAIL    = 'admin@boardnest.ca';
+const ADMIN_PASSWORD = 'BoardNest@2026!';
+const ADMIN_NAME     = 'BoardNest Admin';
+const DAILY_CAPACITY = 50;
+const WARN_THRESHOLD = 0.75; // 75%
+
+// ══════════════════════════════════════════
+// STATE (localStorage backed)
+// ══════════════════════════════════════════
+let users    = lsGet('bnUsers',    []);
+let games    = lsGet('bnGames',    null);
+let bookings = lsGet('bnBookings', []);
+let messages = lsGet('bnMessages', []);
+let currentUser = lsGet('bnCurrentUser', null);
+let adminIn     = lsGet('bnAdminIn',     false);
+let activeBookGame = null;
+let groupMembers   = [];
+let bookType       = 'solo';
+let activeInboxMsg = null;
+let selectedProvince = lsGet('bnProvince', 'ON');
+
+
+function save(){
+  lsSet('bnUsers', users); lsSet('bnGames', games); lsSet('bnBookings', bookings);
+  lsSet('bnMessages', messages); lsSet('bnCurrentUser', currentUser);
+  lsSet('bnAdminIn', adminIn); lsSet('bnProvince', selectedProvince);
+  const el=document.getElementById('statGames'); if(el) el.textContent=games.length;
+}
+
+
+// ══════════════════════════════════════════
+// DEFAULT GAMES
+// ══════════════════════════════════════════
+if(!games){
+  games=[
+    {id:1, title:'Catan',          emoji:'🏝️', color:'#FEF3E2', desc:'Trade resources, build settlements, and dominate the island. A timeless classic.',           players:'3-4', duration:'60-120 min', difficulty:'Medium', price:12, maxCap:0},
+    {id:2, title:'Monopoly',       emoji:'🎩', color:'#E8F4EE', desc:'Buy properties, collect rent, and bankrupt your opponents. The ultimate real-estate showdown.', players:'2-6', duration:'60-180 min', difficulty:'Easy',   price:10, maxCap:18},
+    {id:3, title:'Chess',          emoji:'♟️', color:'#F0EBF8', desc:'The eternal strategy game of kings. Two players, 64 squares, infinite possibilities.',          players:'2',   duration:'30-90 min',  difficulty:'Hard',   price:8,  maxCap:0},
+    {id:4, title:'Checkers',       emoji:'🔴', color:'#FDE8E0', desc:'Fast-paced and easy to learn. Jump your opponent\'s pieces and take the board.',              players:'2',   duration:'15-30 min',  difficulty:'Easy',   price:6,  maxCap:0},
+    {id:5, title:'Scrabble',       emoji:'🔡', color:'#EDE8FA', desc:'Build words, score big, and outsmart the dictionary. Perfect for word lovers.',                players:'2-4', duration:'45-90 min',  difficulty:'Medium', price:9,  maxCap:0},
+    {id:6, title:'Uno',            emoji:'🃏', color:'#FEF3E2', desc:'Draw cards, skip turns, and shout UNO! The fast, chaotic card game everyone loves.',           players:'2-10',duration:'15-45 min',  difficulty:'Easy',   price:7,  maxCap:0},
+    {id:7, title:'Backgammon',     emoji:'🎯', color:'#E8F4EE', desc:'One of the oldest board games in history. Roll dice and race your pieces home.',               players:'2',   duration:'20-45 min',  difficulty:'Medium', price:8,  maxCap:0},
+    {id:8, title:'Game of Life',   emoji:'🚗', color:'#E8F4F8', desc:'Spin the wheel and navigate through careers, family, and fortunes. Live your best life!',      players:'2-6', duration:'45-80 min',  difficulty:'Easy',   price:10, maxCap:0},
+    {id:9, title:'Charades',       emoji:'🎭', color:'#F0F8E8', desc:'Act it out without words! The ultimate party game for groups of all sizes.',                   players:'4+',  duration:'20-60 min',  difficulty:'Easy',   price:7,  maxCap:0},
+  ];
+  save();
+}
+
+// ══════════════════════════════════════════
+// PAGE ROUTING
+// ══════════════════════════════════════════
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  ['navHome','navBookings','navAdmin'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('active');});
+  if(page==='home')     { document.getElementById('pageHome').classList.add('active');     document.getElementById('navHome').classList.add('active'); updateCapacityBar(); updateHomePreview(); }
+  if(page==='bookings') { document.getElementById('pageBookings').classList.add('active'); const nb=document.getElementById('navBookings');if(nb)nb.classList.add('active'); renderMyBookings(); }
+  if(page==='adminDash'){ document.getElementById('pageAdmin').classList.add('active');    const na=document.getElementById('navAdmin');if(na)na.classList.add('active'); renderAdminDash(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function scrollToId(id){ const el=document.getElementById(id); if(el) setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),80); }
+function goAdmin(){ if(adminIn) showPage('adminDash'); else openModal('adminAuthModal'); }
+
+// ══════════════════════════════════════════
+// CAPACITY HELPERS
+// ══════════════════════════════════════════
+function todayStr(){ return new Date().toISOString().split('T')[0]; }
+function bookingsOnDay(dateStr){ return bookings.filter(b=>b.date===dateStr); }
+function playersOnDay(dateStr){ return bookingsOnDay(dateStr).reduce((s,b)=>s+parseInt(b.totalPlayers||b.players||1),0); }
+function gameBookingsOnDay(gameId, dateStr){ return bookingsOnDay(dateStr).filter(b=>b.gameId===gameId).reduce((s,b)=>s+parseInt(b.totalPlayers||b.players||1),0); }
+
+function updateCapacityBar(){
+  const today=todayStr();
+  const booked=playersOnDay(today);
+  const pct=Math.min(100,Math.round((booked/DAILY_CAPACITY)*100));
+  const bar=document.getElementById('capBarInner');
+  const left=document.getElementById('capBarLeft');
+  const right=document.getElementById('capBarRight');
+  const dateLabel=document.getElementById('capDateLabel');
+  const statToday=document.getElementById('statBookingsToday');
+  if(!bar) return;
+  bar.style.width=pct+'%';
+  bar.className='cap-bar-inner '+(pct>=100?'cap-bar-full':pct>=75?'cap-bar-warn':'cap-bar-ok');
+  left.textContent=pct>=100?'Fully booked today!':`${booked} of ${DAILY_CAPACITY} spots filled`;
+  right.textContent=pct>=100?'':''+Math.max(0,DAILY_CAPACITY-booked)+' spots remaining';
+  if(dateLabel) dateLabel.textContent='('+new Date().toLocaleDateString('en-CA',{weekday:'long',month:'short',day:'numeric'})+')';
+  if(statToday) statToday.textContent=booked;
+}
+
+function checkDayCapacity(){
+  const date=document.getElementById('bookDate').value;
+  if(!date) return;
+  const booked=playersOnDay(date);
+  const warn=document.getElementById('capacityWarning');
+  const remaining=DAILY_CAPACITY-booked;
+  if(remaining<=0){
+    warn.innerHTML=`<div class="alert alert-error">🚫 <strong>This day is fully booked</strong> (${DAILY_CAPACITY}/${DAILY_CAPACITY} spots taken). Please choose another date.</div>`;
+  } else if(booked/DAILY_CAPACITY>=WARN_THRESHOLD){
+    warn.innerHTML=`<div class="alert alert-warn">⚠️ <strong>Almost full!</strong> Only ${remaining} spot${remaining!==1?'s':''} remaining on this date.</div>`;
+  } else {
+    warn.innerHTML='';
+  }
+  // Also check game-specific cap
+  if(activeBookGame && activeBookGame.maxCap>0){
+    const gamePlayers=gameBookingsOnDay(activeBookGame.id, date);
+    const gameRem=activeBookGame.maxCap-gamePlayers;
+    if(gameRem<=0){
+      warn.innerHTML=`<div class="alert alert-error">🚫 <strong>${activeBookGame.title} is fully booked</strong> on this date (max ${activeBookGame.maxCap} players). Try another date.</div>`;
+    } else if(gamePlayers/activeBookGame.maxCap>=WARN_THRESHOLD){
+      const existing=warn.innerHTML;
+      warn.innerHTML=existing+`<div class="alert alert-warn" style="margin-top:.4rem">⚠️ <strong>${activeBookGame.title}:</strong> Only ${gameRem} spot${gameRem!==1?'s':''} left on this date.</div>`;
+    }
+  }
+}
+
+// ══════════════════════════════════════════
+// RENDER GAMES
+// ══════════════════════════════════════════
+function handleGameCardClick(el){
+  const id=parseInt(el.dataset.gameid);
+  const disabled=el.dataset.disabled==='true';
+  if(disabled){ showToast('This game is fully booked today.','err'); return; }
+  openBooking(id);
+}
+function renderGames(){
+  const grid=document.getElementById('gamesGrid');
+  if(!grid) return;
+  const today=todayStr();
+  grid.innerHTML=games.map(g=>{
+    const booked=bookings.some(b=>b.gameId===g.id&&b.user===(currentUser&&currentUser.email));
+    const todayPlayers=gameBookingsOnDay(g.id,today);
+    const cap=g.maxCap>0?g.maxCap:DAILY_CAPACITY;
+    const pct=todayPlayers/cap;
+    const remaining=cap-todayPlayers;
+    let capBadge='';
+    if(pct>=1) capBadge=`<span class="capacity-badge capacity-full">Full Today</span>`;
+    else if(pct>=WARN_THRESHOLD) capBadge=`<span class="capacity-badge capacity-warn">${remaining} left today</span>`;
+    else capBadge=`<span class="capacity-badge capacity-ok">Available</span>`;
+    const disabled=pct>=1&&!booked;
+    return `<div class="game-card" data-gameid="${g.id}" data-disabled="${disabled}" onclick="handleGameCardClick(this)">
+      <div class="game-card-img" style="background:${g.color}">${g.emoji}${capBadge}</div>
+      <div class="game-card-body">
+        <div class="game-title">${g.title}</div>
+        <div class="game-meta">
+          <span class="tag tag-players">👥 ${g.players}</span>
+          <span class="tag tag-duration">⏱ ${g.duration}</span>
+          <span class="tag tag-difficulty">⚡ ${g.difficulty}</span>
+        </div>
+        <div class="game-desc">${g.desc}</div>
+        <div class="game-card-footer">
+          <span class="game-price">$${g.price}/session</span>
+          <button class="btn-book ${booked?'booked':''}" ${disabled&&!booked?'disabled':''}>
+            ${booked?'✓ Booked':disabled?'Full Today':'Book Now'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function openAuth(tab){ openModal('authModal'); switchTab(tab); }
+function switchTab(tab){
+  document.getElementById('loginForm').style.display  = tab==='login' ?'':'none';
+  document.getElementById('signupForm').style.display = tab==='signup'?'':'none';
+  document.getElementById('tabLogin').classList.toggle('active',  tab==='login');
+  document.getElementById('tabSignup').classList.toggle('active', tab==='signup');
+  document.getElementById('authTitle').textContent = tab==='login'?'Welcome back 👋':'Create account ✨';
+  document.getElementById('authSub').textContent   = tab==='login'?'Log in to book games and manage sessions.':'Join BoardNest for free today.';
+  if(tab==='signup') document.getElementById('signupEmailPreview').style.display='block';
+  else if(document.getElementById('signupEmailPreview')) document.getElementById('signupEmailPreview').style.display='none';
+}
+
+function doLogin(){
+  const email=v('loginEmail'), pass=v('loginPass');
+  if(!email||!pass) return showToast('Please fill all fields','err');
+  const user=users.find(u=>u.email.toLowerCase()===email.toLowerCase()&&u.password===pass);
+  if(!user) return showToast('❌ Invalid email or password','err');
+  currentUser=user; save(); closeModal('authModal'); updateNav(); renderGames(); updateHomePreview();
+  showToast(`👋 Welcome back, ${user.firstName}!`,'ok');
+}
+
+function doSignup(){
+  const first=v('signupFirst').trim(), last=v('signupLast').trim();
+  const email=v('signupEmail').trim(), pass=v('signupPass'), prov=v('signupProvince');
+  if(!first||!email||!pass) return showToast('Please fill all required fields','err');
+  if(pass.length<6) return showToast('Password must be at least 6 characters','err');
+  if(users.find(u=>u.email.toLowerCase()===email.toLowerCase())) return showToast('Email already registered','err');
+  const user={firstName:first,lastName:last,email,password:pass,province:prov||'ON',joined:new Date().toISOString()};
+  users.push(user); currentUser=user; save(); closeModal('authModal'); updateNav(); renderGames();
+  // Simulate confirmation email
+  messages.push({id:Date.now(),from:email,name:first+' '+last,subject:'Welcome to BoardNest! 🎲',body:`Hi ${first},\n\nYour BoardNest account has been created successfully!\n\nYou can now browse games, book sessions, and manage your reservations.\n\nLocation: 125 Camelot St, Thunder Bay, ON\nHours: Mon-Thu 4pm-11pm | Fri-Sat 2pm-1am | Sun 2pm-10pm\n\nSee you at the table,\nThe BoardNest Team`,isWelcome:true,read:false,time:new Date().toISOString()});
+  save();
+  showConfirmEmailModal('account-created', user, null);
+}
+
+function updateNav(){
+  const nav=document.getElementById('navActions');
+  const nb=document.getElementById('navBookings');
+  const na=document.getElementById('navAdmin');
+  if(nb) nb.style.display=currentUser?'':'none';
+  // Admin link is always visible — clicking opens login modal if not authenticated
+  if(adminIn){
+    nav.innerHTML=`<div class="admin-avatar" onclick="goAdmin()" title="Admin Dashboard">A</div><button class="btn btn-ghost" onclick="adminLogout()" style="font-size:.8rem">Admin Out</button>`;
+  } else if(currentUser){
+    nav.innerHTML=`<div class="user-avatar" title="${currentUser.email}">${currentUser.firstName[0].toUpperCase()}</div><span style="font-size:.82rem;font-weight:600;color:var(--forest)">${currentUser.firstName}</span><button class="btn btn-ghost" onclick="logout()" style="font-size:.78rem">Log Out</button>`;
+  } else {
+    nav.innerHTML=`<button class="btn btn-ghost" onclick="openAuth('login')">Log In</button><button class="btn btn-primary" onclick="openAuth('signup')">Sign Up</button>`;
+  }
+}
+
+function logout(){ currentUser=null; save(); updateNav(); renderGames(); showPage('home'); showToast('👋 Logged out!'); }
+
+// ══════════════════════════════════════════
+// ADMIN AUTH
+// ══════════════════════════════════════════
+function doAdminLogin(){
+  const u=v('adminUser').trim(), p=v('adminPassInput');
+  if((u===ADMIN_EMAIL||u==='admin')&&p===ADMIN_PASSWORD){
+    adminIn=true; save(); closeModal('adminAuthModal'); updateNav(); showPage('adminDash');
+    showToast('🔐 Admin access granted!','ok');
+  } else { showToast('❌ Incorrect admin credentials','err'); }
+}
+function adminLogout(){ adminIn=false; save(); updateNav(); showPage('home'); showToast('👋 Admin logged out.'); }
+
+// ══════════════════════════════════════════
+// BOOKING
+// ══════════════════════════════════════════
+function setBookType(type){
+  bookType=type;
+  document.getElementById('soloSection').style.display  = type==='solo' ?'':'none';
+  document.getElementById('groupSection').style.display = type==='group'?'':'none';
+  document.getElementById('bookTypeSolo').classList.toggle('active',  type==='solo');
+  document.getElementById('bookTypeGroup').classList.toggle('active', type==='group');
+}
+
+function addGroupMember(){
+  const input=document.getElementById('groupMemberInput');
+  const email=input.value.trim().toLowerCase();
+  if(!email||!email.includes('@')) return showToast('Enter a valid email','err');
+  if(groupMembers.includes(email)) return showToast('Already added','warn');
+  if(groupMembers.length>=17) return showToast('Max 18 people per group (including yourself)','warn');
+  groupMembers.push(email);
+  input.value='';
+  renderGroupMembers();
+}
+function removeGroupMember(idx){
+  groupMembers.splice(parseInt(idx), 1);
+  renderGroupMembers();
+}
+function renderGroupMembers(){
+  const list=document.getElementById('groupMembersList');
+  if(!list) return;
+  if(!groupMembers.length){ list.innerHTML=`<div style="font-size:.8rem;color:var(--mid);padding:.5rem 0">No members added yet (you are always included).</div>`; return; }
+  list.innerHTML=groupMembers.map((e,i)=>`<div class="group-member-row"><span>${e}</span><button class="btn-danger" style="padding:.2rem .6rem;font-size:.72rem" data-idx="${i}" onclick="removeGroupMember(this.dataset.idx)">✕</button></div>`).join('');
+}
+
+function openBooking(id){
+  if(!currentUser){ openAuth('login'); return; }
+  const g=games.find(g=>g.id===id);
+  activeBookGame=g;
+  groupMembers=[];
+  setBookType('solo');
+  renderGroupMembers();
+  document.getElementById('bookEmoji').textContent=g.emoji;
+  document.getElementById('bookGameTitle').textContent=g.title;
+  document.getElementById('bookGameMeta').textContent=`👥 ${g.players} · ⏱ ${g.duration} · $${g.price}/session${g.maxCap>0?' · Max '+g.maxCap+' players':''}`;
+  const today=todayStr();
+  document.getElementById('bookDate').min=today;
+  document.getElementById('bookDate').value=today;
+  document.getElementById('bookNotes').value='';
+  document.getElementById('capacityWarning').innerHTML='';
+  document.getElementById('bookingAlert').innerHTML='';
+  document.getElementById('bookPlayers').value=2;
+  // Check if this game is already booked by user
+  const alreadyBooked=bookings.some(b=>b.gameId===g.id&&b.user===currentUser.email&&b.date>=today);
+  if(alreadyBooked){
+    document.getElementById('bookingAlert').innerHTML=`<div class="alert alert-warn">ℹ️ You already have an upcoming booking for ${g.title}. You can still add another.</div>`;
+  }
+  checkDayCapacity();
+  openModal('bookModal');
+}
+
+function confirmBooking(){
+  const date=v('bookDate'), time=v('bookTime'), notes=v('bookNotes');
+  if(!date) return showToast('Please select a date','err');
+  const booked=playersOnDay(date);
+  const players=bookType==='group'?(groupMembers.length+1):parseInt(v('bookPlayers')||1);
+  if(booked+players>DAILY_CAPACITY) return showToast(`❌ Not enough capacity on ${date}. Only ${DAILY_CAPACITY-booked} spot(s) remaining.`,'err');
+  // Check game-specific cap
+  if(activeBookGame.maxCap>0){
+    const gamePlayers=gameBookingsOnDay(activeBookGame.id,date);
+    if(gamePlayers+players>activeBookGame.maxCap) return showToast(`❌ ${activeBookGame.title} only has ${activeBookGame.maxCap-gamePlayers} spot(s) left on this date.`,'err');
+  }
+  const booking={
+    id:Date.now(), gameId:activeBookGame.id, user:currentUser.email,
+    userName:currentUser.firstName+' '+currentUser.lastName,
+    province:currentUser.province||'ON',
+    date, time, players, totalPlayers:players,
+    isGroup:bookType==='group', groupMembers:[...groupMembers],
+    notes, createdAt:new Date().toISOString()
+  };
+  bookings.push(booking); save(); closeModal('bookModal'); renderGames(); updateCapacityBar(); updateHomePreview();
+  showConfirmEmailModal('booking', currentUser, booking);
+}
+
+function showConfirmEmailModal(type, user, booking){
+  const preview=document.getElementById('confirmEmailPreview');
+  if(type==='booking'&&booking){
+    const g=games.find(g=>g.id===booking.gameId);
+    preview.innerHTML=`<strong>📧 Booking Confirmation — BoardNest</strong><br><br>
+      Hi <strong>${user.firstName}</strong>,<br><br>
+      Your booking is confirmed! Here are your details:<br><br>
+      🎲 <strong>Game:</strong> ${g?g.title:'Unknown'}<br>
+      📅 <strong>Date:</strong> ${booking.date}<br>
+      🕐 <strong>Time:</strong> ${booking.time}<br>
+      👥 <strong>Players:</strong> ${booking.totalPlayers}${booking.isGroup?' (Group Booking)':''}<br>
+      📍 <strong>Location:</strong> 125 Camelot St, Thunder Bay, ON<br>
+      ${booking.notes?`📝 <strong>Notes:</strong> ${booking.notes}<br>`:''}<br>
+      See you at the table,<br><strong>The BoardNest Team · hello@boardnest.ca</strong>`;
+  } else {
+    preview.innerHTML=`<strong>📧 Welcome to BoardNest, ${user.firstName}!</strong><br><br>
+      Your account is ready. Start booking amazing game nights at 125 Camelot St, Thunder Bay.<br><br>
+      See you at the table,<br><strong>The BoardNest Team · hello@boardnest.ca</strong>`;
+  }
+  openModal('confirmModal');
+}
+
+// ══════════════════════════════════════════
+// MY BOOKINGS
+// ══════════════════════════════════════════
+function renderMyBookings(){
+  const c=document.getElementById('bookingsList'); if(!c) return;
+  if(!currentUser){ c.innerHTML=`<div class="bookings-empty"><div class="big-emoji">🔒</div><p>Please log in to view your bookings.</p><button class="btn btn-primary" onclick="openAuth('login')">Log In</button></div>`; return; }
+  const mine=bookings.filter(b=>b.user===currentUser.email);
+  if(!mine.length){ c.innerHTML=`<div class="bookings-empty"><div class="big-emoji">🎲</div><p>You haven't booked any games yet.</p><button class="btn btn-amber" onclick="showPage('home')">Browse Games</button></div>`; return; }
+  const today=todayStr();
+  c.innerHTML=`<div class="bookings-list">${mine.sort((a,b)=>b.date.localeCompare(a.date)).map(b=>{
+    const g=games.find(g=>g.id===b.gameId), past=b.date<today;
+    return `<div class="booking-row">
+      <div class="booking-emoji">${g?g.emoji:'🎮'}</div>
+      <div class="booking-info">
+        <div class="booking-game-name">${g?g.title:'Unknown Game'}</div>
+        <div class="booking-details">📅 ${b.date} · 🕐 ${b.time} · 👥 ${b.totalPlayers||b.players} players · 📍 ${b.province||'ON'}${b.notes?' · 📝 '+b.notes:''}</div>
+      </div>
+      <span class="booking-badge ${past?'past':''}">${past?'Completed':'Upcoming'}</span>
+      ${b.isGroup?`<span class="booking-group-badge">Group (${b.groupMembers?b.groupMembers.length+1:b.totalPlayers})</span>`:''}
+      ${!past?`<button class="btn-danger" onclick="cancelBooking(${b.id})">Cancel</button>`:''}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function cancelBooking(id){
+  if(!confirm('Cancel this booking?')) return;
+  bookings=bookings.filter(b=>b.id!==id);
+  save(); renderMyBookings(); renderGames(); updateCapacityBar();
+  showToast('🗑 Booking cancelled.');
+}
+
+function updateHomePreview(){
+  if(!currentUser) return;
+  const today=todayStr();
+  const upcoming=bookings.filter(b=>b.user===currentUser.email&&b.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  const section=document.getElementById('myBookingsPreview');
+  const container=document.getElementById('homeBookingsPreview');
+  if(!section||!container) return;
+  if(upcoming.length){
+    section.style.display='';
+    container.innerHTML=`<div class="bookings-list">${upcoming.map(b=>{
+      const g=games.find(g=>g.id===b.gameId);
+      return `<div class="booking-row"><div class="booking-emoji">${g?g.emoji:'🎮'}</div><div class="booking-info"><div class="booking-game-name">${g?g.title:'Game'}</div><div class="booking-details">📅 ${b.date} · 🕐 ${b.time} · 👥 ${b.totalPlayers||b.players} players</div></div><span class="booking-badge">Upcoming</span></div>`;
+    }).join('')}</div>`;
+  } else { section.style.display='none'; }
+}
+
+// ══════════════════════════════════════════
+// PROVINCE
+// ══════════════════════════════════════════
+function updateProvince(){
+  const sel=document.getElementById('provinceSelect');
+  selectedProvince=sel.value;
+  const notes={ON:'BoardNest Thunder Bay · Ontario',BC:'BoardNest Vancouver · BC (Coming Soon)',AB:'BoardNest Calgary · AB (Coming Soon)',QC:'BoardNest Montreal · QC (Coming Soon)',MB:'BoardNest Winnipeg · MB (Coming Soon)',SK:'BoardNest Regina · SK (Coming Soon)',NS:'BoardNest Halifax · NS (Coming Soon)',NB:'BoardNest Moncton · NB (Coming Soon)',NL:'BoardNest St. John\'s · NL (Coming Soon)',PE:'BoardNest Charlottetown · PE (Coming Soon)',NT:'BoardNest Yellowknife · NT (Coming Soon)',NU:'BoardNest Iqaluit · NU (Coming Soon)',YT:'BoardNest Whitehorse · YT (Coming Soon)'};
+  const note=document.getElementById('provinceNote');
+  if(note) note.textContent=notes[selectedProvince]||'BoardNest Canada';
+  if(currentUser){ currentUser.province=selectedProvince; save(); }
+  lsSet('bnProvince',selectedProvince);
+}
+
+// ══════════════════════════════════════════
+// CONTACT FORM
+// ══════════════════════════════════════════
+function submitContact(){
+  const first=v('cfFirst').trim(), last=v('cfLast').trim(), email=v('cfEmail').trim(), subject=v('cfSubject'), msg=v('cfMessage').trim();
+  if(!first||!email||!msg) return showToast('Please fill in all required fields','err');
+  messages.push({id:Date.now(),from:email,name:first+' '+last,subject,body:msg,read:false,time:new Date().toISOString()});
+  save();
+  ['cfFirst','cfLast','cfEmail','cfMessage'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+  showToast('✉️ Message sent! We\'ll reply within 24 hours.','ok');
+}
+
+// ══════════════════════════════════════════
+// ADMIN DASHBOARD
+// ══════════════════════════════════════════
+function renderAdminDash(){
+  const today=todayStr();
+  document.getElementById('adminStatGames').textContent=games.length;
+  document.getElementById('adminStatBookings').textContent=bookings.length;
+  document.getElementById('adminStatUsers').textContent=users.length;
+  const unread=messages.filter(m=>!m.read&&!m.isWelcome).length;
+  document.getElementById('adminStatMessages').textContent=messages.filter(m=>!m.isWelcome).length;
+  document.getElementById('adminStatToday').textContent=playersOnDay(today);
+  const badge=document.getElementById('inboxBadge');
+  if(badge) badge.textContent=unread>0?` (${unread})`:'';
+  const adminW=document.getElementById('adminWelcome');
+  if(adminW) adminW.textContent='Hello, Admin · '+new Date().toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+  renderAdminBookings();
+  renderAdminGamesList();
+  renderAdminUsers();
+  renderInbox();
+  updateAdminGameFilter();
+}
+
+function updateAdminGameFilter(){
+  const sel=document.getElementById('adminFilterGame');
+  if(!sel) return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="">All Games</option>'+games.map(g=>`<option value="${g.id}" ${cur==g.id?'selected':''}>${g.emoji} ${g.title}</option>`).join('');
+}
+
+function renderAdminBookings(){
+  const tbody=document.getElementById('adminBookingsTable'); if(!tbody) return;
+  const today=todayStr();
+  const dateF=v('adminFilterDate')||'';
+  const gameF=v('adminFilterGame')||'';
+  const statF=v('adminFilterStatus')||'';
+  let filtered=[...bookings];
+  if(dateF) filtered=filtered.filter(b=>b.date===dateF);
+  if(gameF) filtered=filtered.filter(b=>b.gameId===parseInt(gameF));
+  if(statF==='upcoming') filtered=filtered.filter(b=>b.date>=today);
+  if(statF==='past') filtered=filtered.filter(b=>b.date<today);
+  if(statF==='group') filtered=filtered.filter(b=>b.isGroup);
+  filtered.sort((a,b)=>b.date.localeCompare(a.date));
+  if(!filtered.length){ tbody.innerHTML=`<tr><td colspan="9" class="admin-table-empty">No bookings match the selected filters.</td></tr>`; return; }
+  tbody.innerHTML=filtered.map(b=>{
+    const g=games.find(g=>g.id===b.gameId);
+    const past=b.date<today;
+    return `<tr>
+      <td>${g?g.emoji+' '+g.title:'—'}</td>
+      <td>${b.userName||b.user}</td>
+      <td>${b.province||'ON'}</td>
+      <td>${b.date}</td>
+      <td>${b.time}</td>
+      <td>${b.totalPlayers||b.players}</td>
+      <td>${b.isGroup?'<span class="booking-group-badge">Group</span>':'Solo'}</td>
+      <td>${b.notes||'—'}</td>
+      <td><button class="btn-danger" onclick="adminDeleteBooking(${b.id})">Del</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function clearAdminFilters(){
+  ['adminFilterDate','adminFilterGame','adminFilterStatus'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+  renderAdminBookings();
+}
+
+function adminDeleteBooking(id){ if(!confirm('Delete this booking?')) return; bookings=bookings.filter(b=>b.id!==id); save(); renderAdminDash(); showToast('🗑 Booking removed.'); }
+
+function renderAdminGamesList(){
+  const list=document.getElementById('adminGamesList'); if(!list) return;
+  const today=todayStr();
+  list.innerHTML=games.map(g=>{
+    const todayB=gameBookingsOnDay(g.id,today);
+    const cap=g.maxCap>0?g.maxCap:DAILY_CAPACITY;
+    return `<div class="admin-game-row">
+      <div class="admin-game-emoji">${g.emoji}</div>
+      <div class="admin-game-info">
+        <div class="admin-game-name">${g.title} ${g.maxCap>0?`<span style="font-size:.72rem;color:var(--amber);">(Max ${g.maxCap})</span>`:''}</div>
+        <div class="admin-game-meta-txt">👥 ${g.players} · ⏱ ${g.duration} · ⚡ ${g.difficulty} · $${g.price}/session · Today: ${todayB}/${cap}</div>
+      </div>
+      <button class="btn-danger" onclick="deleteGame(${g.id})">Remove</button>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminUsers(){
+  const tbody=document.getElementById('adminUsersTable'); if(!tbody) return;
+  if(!users.length){ tbody.innerHTML=`<tr><td colspan="5" class="admin-table-empty">No registered users yet.</td></tr>`; return; }
+  tbody.innerHTML=users.map(u=>`<tr>
+    <td>${u.firstName} ${u.lastName}</td>
+    <td>${u.email}</td>
+    <td>${u.province||'ON'}</td>
+    <td>${bookings.filter(b=>b.user===u.email).length}</td>
+    <td>${u.joined?new Date(u.joined).toLocaleDateString('en-CA'):'-'}</td>
+  </tr>`).join('');
+}
+
+function renderInbox(){
+  const list=document.getElementById('inboxList'); if(!list) return;
+  const msgs=messages.filter(m=>!m.isWelcome).sort((a,b)=>b.time.localeCompare(a.time));
+  if(!msgs.length){ list.innerHTML=`<div style="padding:2rem;text-align:center;color:var(--mid);font-size:.88rem">No messages yet.</div>`; return; }
+  list.innerHTML=msgs.map(m=>`<div class="inbox-msg ${m.read?'':'unread'}" onclick="openInboxMsg(${m.id})">
+    <div class="inbox-msg-header"><span class="inbox-msg-from">${m.name||m.from}</span><span class="inbox-msg-time">${new Date(m.time).toLocaleDateString('en-CA')}</span></div>
+    <div class="inbox-msg-subject">${m.subject}</div>
+    <div class="inbox-msg-preview">${m.body.substring(0,80)}...</div>
+  </div>`).join('');
+  const badge=document.getElementById('inboxBadge');
+  const unread=msgs.filter(m=>!m.read).length;
+  if(badge) badge.textContent=unread>0?` (${unread})`:'';
+}
+
+function openInboxMsg(id){
+  const m=messages.find(m=>m.id===id); if(!m) return;
+  m.read=true; save(); renderInbox();
+  activeInboxMsg=m;
+  const detail=document.getElementById('inboxDetail');
+  document.getElementById('inboxDetailMeta').textContent=new Date(m.time).toLocaleString('en-CA');
+  document.getElementById('inboxDetailSubject').textContent=m.subject;
+  document.getElementById('inboxDetailFrom').textContent='From: '+m.name+' <'+m.from+'>';
+  document.getElementById('inboxDetailBody').textContent=m.body;
+  document.getElementById('inboxReplyText').value='';
+  detail.classList.add('active');
+}
+
+function sendReply(){
+  if(!activeInboxMsg) return;
+  const reply=document.getElementById('inboxReplyText').value.trim();
+  if(!reply) return showToast('Please type a reply','err');
+  showToast(`✉️ Reply sent to ${activeInboxMsg.from}`,'ok');
+  document.getElementById('inboxReplyText').value='';
+}
+
+function switchAdminTab(tab,btn){
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('adminTab'+tab).classList.add('active'); btn.classList.add('active');
+}
+
+function deleteGame(id){ if(!confirm('Remove this game?')) return; games=games.filter(g=>g.id!==id); save(); renderGames(); renderAdminDash(); showToast('🗑 Game removed.'); }
+
+function addGameAdmin(){
+  const title=v('aTitle').trim();
+  if(!title) return showToast('Please enter a game title','err');
+  const maxCap=parseInt(v('aMaxCap'))||0;
+  games.push({id:Date.now(),title,emoji:v('aEmoji').trim()||'🎮',color:v('aColor').trim()||'#F0EBE3',
+    desc:v('aDesc').trim()||'A great tabletop game.',players:v('aPlayers').trim()||'2+',
+    duration:v('aDuration').trim()||'60 min',difficulty:v('aDiff'),price:parseFloat(v('aPrice'))||10,maxCap});
+  save(); renderGames();
+  ['aTitle','aDesc','aPlayers','aDuration','aPrice','aEmoji','aColor','aMaxCap'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+  renderAdminDash(); showToast('✅ "'+title+'" added!','ok');
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function v(id){ const el=document.getElementById(id); return el?el.value:''; }
+function openModal(id){ document.getElementById(id).classList.add('active'); }
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('active');}));
+
+let toastTimer;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' toast-'+type:'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>{t.classList.remove('show');},3400);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+updateNav();
+renderGames();
+updat
